@@ -1,0 +1,31 @@
+{
+  "status": "MANIFEST_VERIFIED",
+  "task_id": "duke_dme",
+  "dataset_version": "duke_dme_v1",
+  "hashes": {
+    "splits.csv": "a1456b78fb51a04a93cde5dbc435b9191c66196ab71e79d11e88017e108359eb",
+    "dataset_files.sha256": "f22d409b699b0f7b951b8359b7e54ba40c822de5d6d90767e1c3e2ffca802c03",
+    "dataset_meta.json": "77023e60df7f33e3ab7c6be6b4c426b0c55f48a890d2dcd6644073f81cc6ac92"
+  },
+  "png_files": 220,
+  "split_counts": {
+    "train": {
+      "n_samples": 66,
+      "n_patients": 6,
+      "n_positive_samples": 47,
+      "n_positive_patients": 6
+    },
+    "test": {
+      "n_samples": 22,
+      "n_patients": 2,
+      "n_positive_samples": 16,
+      "n_positive_patients": 2
+    },
+    "val": {
+      "n_samples": 22,
+      "n_patients": 2,
+      "n_positive_samples": 15,
+      "n_positive_patients": 2
+    }
+  }
+}

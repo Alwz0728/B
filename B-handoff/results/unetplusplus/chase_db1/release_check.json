@@ -1,0 +1,31 @@
+{
+  "status": "MANIFEST_VERIFIED",
+  "task_id": "chase_db1",
+  "dataset_version": "chase_db1_v1",
+  "hashes": {
+    "splits.csv": "5661c87da511c07cf0392af0e11d9700ce5d1e024a6c3d67aa5a355de4ef4103",
+    "dataset_files.sha256": "67380bde8c3364ecf9fae89cc192280bc5a05bfe9b180bf6fd037399c45dd85e",
+    "dataset_meta.json": "824441f7629dc98f2217983557c1b34c280ab52c543463c6ddc8f1befc4bc5cd"
+  },
+  "png_files": 56,
+  "split_counts": {
+    "train": {
+      "n_samples": 16,
+      "n_patients": 8,
+      "n_positive_samples": 16,
+      "n_positive_patients": 8
+    },
+    "val": {
+      "n_samples": 4,
+      "n_patients": 2,
+      "n_positive_samples": 4,
+      "n_positive_patients": 2
+    },
+    "test": {
+      "n_samples": 8,
+      "n_patients": 4,
+      "n_positive_samples": 8,
+      "n_positive_patients": 4
+    }
+  }
+}

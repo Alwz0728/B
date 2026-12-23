@@ -1,0 +1,5 @@
+# Preserve the exact bytes covered by the original SHA-256 manifests.
+B-handoff/** -text
+B-course-final/** -text
+B-handoff/checkpoints/**/*.pt filter=lfs diff=lfs merge=lfs -text
+B-handoff/training/source.zip filter=lfs diff=lfs merge=lfs -text

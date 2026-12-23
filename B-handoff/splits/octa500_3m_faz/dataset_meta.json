@@ -1,0 +1,30 @@
+{
+  "task_id": "octa500_3m_faz",
+  "dataset_version": "octa500_3m_faz_2d_local_v1",
+  "spec_version": "1.3",
+  "release_status": "independent_extension",
+  "target": "faz_mask",
+  "source_sha256": "887c082ea52827ad1580abd41040f0fdb940cfb42ef977f4beb9966a5ea94cd2",
+  "splits_sha256": "8b17624a176a5892a3a0f43ebda1f400ce767518eb645bdeaab0aa664ef1b97e",
+  "dataset_files_sha256": "65bb742a5f0782b94815475681ca51f9b3f3bb99a1310708181127ed4c66c9c1",
+  "split_counts": {
+    "train": {
+      "n_samples": 140,
+      "n_patients": 140,
+      "n_positive_samples": 140,
+      "n_positive_patients": 140
+    },
+    "val": {
+      "n_samples": 20,
+      "n_patients": 20,
+      "n_positive_samples": 20,
+      "n_positive_patients": 20
+    },
+    "test": {
+      "n_samples": 40,
+      "n_patients": 40,
+      "n_positive_samples": 40,
+      "n_positive_patients": 40
+    }
+  }
+}
