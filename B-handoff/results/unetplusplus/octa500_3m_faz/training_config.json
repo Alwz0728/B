@@ -19,7 +19,7 @@
   "learning_rate": 0.0003,
   "weight_decay": 0.01,
   "target": "faz_mask",
-  "experiment_id": "B-EXP-051",
+  "experiment_id": "B-EXP-056",
   "archive_sha256": "8fe00a40337dbe25f5783ad6872a0e23306c137a32af7dd900ddf84c59df68a1",
   "deep_supervision": false,
   "num_pool": 5,
@@ -30,5 +30,10 @@
   "loss": "BCEWithLogits + Dice",
   "precision": "fp32",
   "source_config_sha256": "4a5e73cdf3127eb61253bc34b4a71cea3044ea8b62085b13c75ac216d29780dd",
+  "input_channels": [
+    "OCTA(OPL_BM)",
+    "OCTA(ILM_OPL)",
+    "OCTA(FULL)"
+  ],
   "weight_source": "random initialization"
 }

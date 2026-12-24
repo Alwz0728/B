@@ -1,11 +1,11 @@
 {
   "code_commit_sha": "PRE_GIT",
   "target": "faz_mask",
-  "experiment_id": "B-EXP-050",
+  "experiment_id": "B-EXP-055",
   "task_id": "octa500_3m_faz",
   "model_id": "nnunet",
-  "dataset_version": "octa500_3m_faz_2d_local_v1",
-  "splits_sha256": "8b17624a176a5892a3a0f43ebda1f400ce767518eb645bdeaab0aa664ef1b97e",
+  "dataset_version": "octa500_3m_faz_official_3ch_v1",
+  "splits_sha256": "ffef785fdcc0951c4900e0b25c5bf15c84f49cb7a35843c0b523fec26a2a855a",
   "evaluation_version": "1.3",
   "prompt_mode": "none",
   "weight_source": "random initialization",
@@ -21,10 +21,10 @@
     "octa500_3m_faz"
   ],
   "source_files": {
-    "common.py": "f2ba98ef6fbf395d6e9524ce6e8a4b77c0f7d351d0e8b36f1bce8ad5ce9511db",
+    "common.py": "0c690bfb7a15056a3bfc2b14f8e7bf1c8ca6236b9a2e750e63c6035f9193251e",
     "nn_adapter.py": "9f7fc6adafbd1ba3d022482e0342834efcdd00f79570ce1deb866ef47c406396",
-    "prepare.py": "9840d04794a536608dd7942135e5e383defe563f78de45e993202a648650a13e",
-    "train_nn.py": "52156fd5e4c7a02e80b2d9733ba0db713430752f814cdb2abc91ff6de5722998"
+    "prepare.py": "6080f7acf25c819f40035e1724bbad1792fa4c7fb71189a4552bef607ef38c60",
+    "train_nn.py": "13f28fd214cb114484f3877950be9ba3d76ef10a74cbde87c71f6eaceb2b17b7"
   },
   "shared": {
     "dataset.py": "98a4de6f6ca67016d3f3b153821439df75b3858c72bebc18f6c30cd0147c3abf",
@@ -40,16 +40,16 @@
       "n_positive_patients": 140
     },
     "val": {
-      "n_samples": 20,
-      "n_patients": 20,
-      "n_positive_samples": 20,
-      "n_positive_patients": 20
+      "n_samples": 10,
+      "n_patients": 10,
+      "n_positive_samples": 10,
+      "n_positive_patients": 10
     },
     "test": {
-      "n_samples": 40,
-      "n_patients": 40,
-      "n_positive_samples": 40,
-      "n_positive_patients": 40
+      "n_samples": 50,
+      "n_patients": 50,
+      "n_positive_samples": 50,
+      "n_positive_patients": 50
     }
   }
 }

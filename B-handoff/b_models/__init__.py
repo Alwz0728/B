@@ -70,8 +70,8 @@ VERSIONS = {
         "47a07d87e121229a8b4c1ffe75f293e162a02e1bdd23ecb6c81161ddce2788b4"
     ],
     "nnunet_octa500_3m_faz": [
-        "B-EXP-050",
-        "7b99477c160dcf2cfda2cadd6bcee1c0d4ee79db43d50ec61eb3a8ac3d84c7fb"
+        "B-EXP-055",
+        "b45d725fe6a3a7b7ffebf543f2acaca39e671fb2d54a371752d48c7c45757fc4"
     ],
     "nnunet_ultrasound": [
         "B-EXP-017",
@@ -86,8 +86,8 @@ VERSIONS = {
         "b3df03c929cb59a597a0f4578e01a20adf810ec68346299b47b5b3546c621e7d"
     ],
     "segformer_b2_octa500_3m_faz": [
-        "B-EXP-053",
-        "8d721f0c0f9a4e01ab6012bd69ab1dc4431636d69c8d6fde029897927c52e93e"
+        "B-EXP-057",
+        "f4ba85360fa74f164f506b32a9b17ffd900d15431a072f1c1eea5aba64514468"
     ],
     "segformer_b2_ultrasound": [
         "B-EXP-045",
@@ -102,8 +102,8 @@ VERSIONS = {
         "d6de3a11cb857341676bf35e904cc25de8850b1ad9e052dcda6beb5352ec6e1c"
     ],
     "unet_octa500_3m_faz": [
-        "B-EXP-048",
-        "af691aa0ff56f55bc15158b17d7c8d9e94ca024d605c81c406ae1f56ad6f7064"
+        "B-EXP-054",
+        "867823e7d1f1290583e947822636365566f2703440984d67944e7ac3f7e6f120"
     ],
     "unet_ultrasound": [
         "B-EXP-003",
@@ -118,8 +118,8 @@ VERSIONS = {
         "bfb41f818cfe03f5fa129e99419096041ac5294f48a28e9bad60e821f2dd4610"
     ],
     "unetplusplus_octa500_3m_faz": [
-        "B-EXP-051",
-        "2af31acc931132db5dc1372cbdc5696c94934cffc2ef92280c2c510c9ed4474d"
+        "B-EXP-056",
+        "64cb38d5382790543b956e3cb65fcc16aef90a7de03c98b84258c61fc54b0534"
     ],
     "unetplusplus_ultrasound": [
         "B-EXP-032",

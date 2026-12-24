@@ -18,7 +18,7 @@
   "learning_rate": 0.00015,
   "weight_decay": 0.01,
   "target": "faz_mask",
-  "experiment_id": "B-EXP-053",
+  "experiment_id": "B-EXP-057",
   "pretrained_repo": "nvidia/mit-b2",
   "pretrained_revision": "3bb39e8739149c3777d0325349b2a6c32c6413db",
   "pretrained_files": {
@@ -36,6 +36,11 @@
   "source_config_sha256": "790276857733779e6623fa22fc5bc98021964ac76b3cd81c30434f9c14bf099b",
   "weight_source": "nvidia/mit-b2 ImageNet encoder, random decode head",
   "upstream_commit": "3bb39e8739149c3777d0325349b2a6c32c6413db",
+  "input_channels": [
+    "OCTA(OPL_BM)",
+    "OCTA(ILM_OPL)",
+    "OCTA(FULL)"
+  ],
   "reference_experiment": "B-EXP-052",
   "clip_global_l2": 1.0,
   "restart_from_pretrained": true

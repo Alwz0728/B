@@ -19,7 +19,12 @@
   "learning_rate": 0.0003,
   "weight_decay": 0.01,
   "target": "faz_mask",
-  "experiment_id": "B-EXP-048",
+  "input_channels": [
+    "OCTA(OPL_BM)",
+    "OCTA(ILM_OPL)",
+    "OCTA(FULL)"
+  ],
+  "experiment_id": "B-EXP-054",
   "smoke": false,
   "optimizer": "AdamW",
   "schedule": "CosineAnnealingLR",

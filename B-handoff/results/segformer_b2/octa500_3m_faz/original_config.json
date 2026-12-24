@@ -3,8 +3,8 @@
   "task_id": "octa500_3m_faz",
   "spec_version": "1.3",
   "backbone_sha256": "4500b5665471b593e6757e15bcca5034f433fe3902fe8ec2b7230774a57f264f",
-  "checkpoint_path": "experiments/B_SegFormerB2_3M_FAZ_053/B-EXP-053/best-epoch-0055.pt",
-  "checkpoint_sha256": "87510cf3b31b2dcda1ed77584739a186f5717d318f971f64a8d098526f84a20b",
+  "checkpoint_path": "experiments/B_OCTA500_3M_FAZ_054_057/B-EXP-057/best-epoch-0055.pt",
+  "checkpoint_sha256": "afdf4a48593c16c0419654d434932ee3c3fa92952d380608925137eb083101cb",
   "tile_size": 224,
   "tile_stride": 160,
   "inference_batch_size": 8,
@@ -18,7 +18,7 @@
   "learning_rate": 0.00015,
   "weight_decay": 0.01,
   "target": "faz_mask",
-  "experiment_id": "B-EXP-053",
+  "experiment_id": "B-EXP-057",
   "pretrained_repo": "nvidia/mit-b2",
   "pretrained_revision": "3bb39e8739149c3777d0325349b2a6c32c6413db",
   "pretrained_files": {
@@ -36,9 +36,14 @@
   "source_config_sha256": "790276857733779e6623fa22fc5bc98021964ac76b3cd81c30434f9c14bf099b",
   "weight_source": "nvidia/mit-b2 ImageNet encoder, random decode head",
   "upstream_commit": "3bb39e8739149c3777d0325349b2a6c32c6413db",
+  "input_channels": [
+    "OCTA(OPL_BM)",
+    "OCTA(ILM_OPL)",
+    "OCTA(FULL)"
+  ],
   "reference_experiment": "B-EXP-052",
   "clip_global_l2": 1.0,
   "restart_from_pretrained": true,
   "best_epoch": 55,
-  "best_val_patient_macro_dice": 0.9099359218339873
+  "best_val_patient_macro_dice": 0.9659743395120993
 }

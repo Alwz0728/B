@@ -14,15 +14,30 @@ def main():
     p.add_argument("--model", choices=MODEL_IDS, required=True)
     p.add_argument("--task", choices=TASK_IDS, required=True)
     p.add_argument("--device", default="cpu")
-    p.add_argument("--image", type=Path, required=True)
+    source = p.add_mutually_exclusive_group(required=True)
+    source.add_argument("--image", type=Path)
+    source.add_argument("--faz-root", type=Path, help="Path to OCTA_3M containing ProjectionMaps")
+    p.add_argument("--case-id", type=int)
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
     if args.output.suffix.lower() != ".png" or args.output.exists():
         p.error("Choose a new PNG path")
-    with Image.open(args.image) as im:
-        if im.mode not in {"L", "RGB", "RGBA"}:
-            p.error("Use a preprocessed 8-bit grayscale or RGB image")
-        image = np.array(im.convert("RGB"))
+    if args.faz_root is not None:
+        if args.task != "octa500_3m_faz" or args.case_id is None:
+            p.error("--faz-root requires --task octa500_3m_faz and --case-id")
+        from b_models.faz import load_faz_image
+        image = load_faz_image(args.faz_root, args.case_id)
+    else:
+        if args.case_id is not None:
+            p.error("--case-id requires --faz-root")
+        with Image.open(args.image) as im:
+            if im.mode not in {"L", "RGB", "RGBA"}:
+                p.error("Use a preprocessed 8-bit grayscale or RGB image")
+            if args.task == "octa500_3m_faz" and (im.mode != "RGB" or im.size != (304,304)):
+                p.error("FAZ requires a 304x304 OPL_BM, ILM_OPL, FULL stack")
+            image = np.array(im.convert("RGB"))
+        if args.task == "octa500_3m_faz" and np.all(image == image[:,:,:1]):
+            p.error("Repeated grayscale is not a FAZ stack")
     adapter = importlib.import_module(f"models.{args.model}.adapter")
     net = adapter.load_model(task_id=args.task, device=args.device)
     mask = net.predict(image, prompt=None)

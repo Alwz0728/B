@@ -6,20 +6,33 @@
 - [测试报告](selection.html) 可离线打开，含五指标、病例数及超声误报与漏检分析。全组方案建议与本次实际交付范围分开看，A、C 的方法由各自负责。
 - [验证记录](docs/VALIDATION.md) 说明实测环境和跨设备差异。[训练代码说明](training/README.md) 介绍训练源码归档及其依赖。
 
+## C 接入 FAZ
+
+请把新版解压到独立目录，更新模型目录配置并重启服务以清除旧模型缓存。保留任务 ID `octa500_3m_faz`，默认推荐 `nnunet`。旧版 048、050、051、053 与新权重、配置和版本校验表不能混用。若使用自定义权重目录，请同步四个新权重文件。
+
+从团队还原目录 `OCTA_3M/ProjectionMaps` 读取同一编号的三张 304×304 灰度 BMP。使用下方 `load_faz_image` 得到 HWC uint8，通道 0、1、2 依次是 `OCTA(OPL_BM)`、`OCTA(ILM_OPL)`、`OCTA(FULL)`。已是标准方向，不再旋转、交换红蓝通道、复制灰度或缩放。真值 GT_FAZ 仅用于评价。可用 FULL 投影作界面底图。历史评测结果请按实验编号区分。
+
+```shell
+python -B infer.py --model nnunet --task octa500_3m_faz --device cuda:0 --faz-root datasets/OCTA-500/OCTA_3M --case-id 10451 --output faz_10451.png
+python -B test_faz.py --root datasets/OCTA-500/OCTA_3M --model nnunet --device cuda:0
+```
+
+第一条只需要三张投影图，第二条使用 50 个测试编号复核输出。也可以用 `--image` 读取按上述顺序预先堆叠的三通道无损 PNG。全量文件清单与官方编号对应表在 `splits/octa500_3m_faz/`。
+
 ## 1　选用版本
 
 编号省略 B-EXP- 前缀。每项任务有独立的权重。优先尝试 nnU-Net 2D，先验证最简调用时可选 U-Net。
 
 | model_id | chase_db1 | duke_dme | ultrasound | octa500_3m_faz |
 |---|---|---|---|---|
-| nnunet | 015 | 016 | 017 | 050 |
-| segformer_b2 | 041 | 042 | 045 | 053 |
-| unet | 001 | 002 | 003 | 048 |
-| unetplusplus | 019 | 020 | 032 | 051 |
+| nnunet | 015 | 016 | 017 | 055 |
+| segformer_b2 | 041 | 042 | 045 | 057 |
+| unet | 001 | 002 | 003 | 054 |
+| unetplusplus | 019 | 020 | 032 | 056 |
 
-- CHASE_DB1 做视网膜血管分割，Duke DME 做积液分割，Ultrasound 做臂丛神经分割。OCTA-500 只使用 3M FAZ，前景为中心凹无血管区，使用本组划分 140/20/40。
+- CHASE_DB1 做视网膜血管分割，Duke DME 做积液分割，Ultrasound 做臂丛神经分割。OCTA-500 只使用 3M FAZ，前景为中心凹无血管区，使用论文划分 140/10/50，训练 10301–10440、验证 10441–10450、测试 10451–10500。
 - 032 使用 030 的第 45 轮权重，像素阈值 0.60，整张图的前景总面积小于 2048 像素时置空。保留训练时的分类分支，推理不启用分类判空。
-- 045 使用改进版 SegFormer-B2，阈值 0.50，不启用面积过滤和分类判空。053 为 FAZ 重训成功的版本，选第 55 轮。仅验证集搜索的 047 和中断的 052 均未列入交付模型。
+- 045 使用改进版 SegFormer-B2，阈值 0.50，不启用面积过滤和分类判空。057 为 FAZ 三通道版本，选第 55 轮。仅验证集搜索的 047 和中断的 052 均未列入交付模型。
 - nnU-Net 使用固定划分的 2D 方案，滑窗步长比例 0.5，关闭镜像增强。各任务的 plans 和 dataset_json 已内嵌在配置里。其他模型使用 224 × 224 滑窗、步长 160，按 Hann 权重融合。请勿在 Web 层再次归一化、缩放或阈值化。
 
 ## 2　独立运行
@@ -38,7 +51,7 @@ python -B smoke.py --device cuda:0
 
 `smoke.py` 默认使用合成图检查模型接口。加入 `--data-root <处理后的数据根目录>` 后，会按 splits 中的相对路径读取各任务第一张阳性测试图，与归档预测逐像素比较。目录结构为 `<数据根目录>/<task_id>/images/...`。可用 `--model` 限定模型。真实样本需从组内已授权的本地数据取得。
 
-单张图片命令中替换输入、输出路径。输入支持 8 位灰度、RGB、RGBA，输出为原尺寸 0/255 PNG。输出文件必须使用新名字。
+单张图片命令中替换输入、输出路径。其他任务输入支持 8 位灰度、RGB、RGBA，输出为原尺寸 0/255 PNG。输出文件必须使用新名字。
 
 ```shell
 python -B infer.py --model unet --task ultrasound --device cpu --image input.png --output mask.png
@@ -50,17 +63,16 @@ python -B infer.py --model unet --task ultrasound --device cpu --image input.png
 
 ```python
 import numpy as np
-from PIL import Image
 from b_models import load_model
+from b_models.faz import load_faz_image
 
 model = load_model(model_id="nnunet", task_id="octa500_3m_faz", device="cuda:0")
-with Image.open("input.png") as im:
-    image = np.array(im.convert("RGB"))
+image = load_faz_image("datasets/OCTA-500/OCTA_3M", 10451)
 mask = model.predict(image, prompt=None)
 assert mask.dtype == np.uint8 and mask.shape == image.shape[:2]
 ```
 
-输入为原图 RGB、H×W×3、uint8、0～255。OpenCV 图像先从 BGR 转为 RGB。返回值是原尺寸 H×W、uint8、取值 0 或 1 的前景掩膜。保存或显示时再乘 255，调用公共指标时直接传 0/1。四种网络仅接受空提示。
+其他任务输入为原图 RGB、H×W×3、uint8、0～255。OpenCV 图像先从 BGR 转为 RGB。返回值是原尺寸 H×W、uint8、取值 0 或 1 的前景掩膜。保存或显示时再乘 255，调用公共指标时直接传 0/1。四种网络仅接受空提示。
 
 ## 4　接入现有 Web
 

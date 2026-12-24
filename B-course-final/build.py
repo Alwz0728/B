@@ -1,34 +1,24 @@
-"""Generate the course shortlist from the verified B snapshot without changing the source files."""
+"""Rebuild the offline report from the adjacent versions.csv. The ablation table is frozen."""
 import csv
-import hashlib
-import json
 from pathlib import Path
 from statistics import mean
-
-out = Path(__file__).resolve().parent
-base = out.parents[1] / 'backups/member-B-20261222-1326'
-
-
-def read_csv(path):
-    with path.open(encoding='utf-8-sig', newline='') as fp:
-        return list(csv.DictReader(fp))
-
-
-tasks = ['CHASE_DB1', 'Duke DME', 'Ultrasound', 'OCTA-500 3M FAZ']
-versions = {'nnU-Net 2D': [15, 16, 17, 50], 'SegFormer-B2': [41, 42, 45, 53],
-            'U-Net': [1, 2, 3, 48], 'U-Net++': [19, 20, 32, 51]}
-roles = ['主模型', 'Transformer 对照', '经典 CNN 基线', '改进与消融']
-idx = {int(r['experiment'][-3:]): r for r in read_csv(base/'experiments.csv') if r['status']=='test'}
-prior = {int(r['experiment'][-3:]): r for r in read_csv(out.parent/'B-final-4x5-FAZ/test_metrics.csv')}
-manifest = json.loads((base/'remote.json').read_bytes())['items']
-
-
-def load_json(path):
-    raw = (base/path).read_bytes()
-    assert hashlib.sha256(raw).hexdigest() == manifest[path.removeprefix('snapshot/')][1]
-    return json.loads(raw)
-
-
+out=Path(__file__).resolve().parent
+with (out/'versions.csv').open(encoding='utf-8-sig',newline='') as f:
+    records=list(csv.DictReader(f))
+tasks=['CHASE_DB1','Duke DME','Ultrasound','OCTA-500 3M FAZ']
+versions={'nnU-Net 2D':[15,16,17,55],'SegFormer-B2':[41,42,45,57],'U-Net':[1,2,3,54],'U-Net++':[19,20,32,56]}
+metrics=['dice','iou','precision','recall','hd95']
+selected={int(r['experiment'][-3:]):r for r in records}
+assert len(records)==len(selected)==16
+overview=[]
+for model,ids in versions.items():
+    for dataset,i in zip(tasks,ids):
+        r=selected[i]
+        assert r['model']==model and r['dataset']==dataset
+        for key in metrics+['positive_dice']: r[key]=float(r[key])
+    scores=[selected[i]['dice'] for i in ids]
+    overview.append([model,selected[ids[0]]['role'],*scores,mean(scores)])
+assert sum(int(r['images']) for r in records)==3572
 def table(headers, values, best=()):
     winners = {j:max(r[j] for r in values) for j in best}
     content = '<div class="wide"><table><thead><tr>' + ''.join(f'<th>{t}</th>' for t in headers) + '</tr></thead><tbody>'
@@ -41,35 +31,6 @@ def table(headers, values, best=()):
     return content + '</tbody></table></div>'
 
 
-metrics = ['dice', 'iou', 'precision', 'recall', 'hd95']
-selected = {}
-overview = []
-for (model, ids), role in zip(versions.items(), roles):
-    for task, i in zip(tasks, ids):
-        r = idx[i]
-        src = prior[i]
-        assert (src['dataset'],src['model']) == (task,model)
-        cfg = load_json(r['config'])
-        s = load_json(r['summary_or_status'])
-        a = s['all']
-        assert (base/r['weight']).is_file()
-        assert cfg['checkpoint_sha256']==r['weight_sha256']==manifest[r['weight'].removeprefix('snapshot/')][1]
-        values = {k:a['metrics'][k]['patient_macro'] for k in metrics}
-        assert all(abs(float(src[k])-v)<1e-10 for k,v in values.items())
-        selected[i] = dict(role=role,dataset=task,model=model,experiment=r['experiment'],
-            best_epoch=int(Path(r['weight']).stem.split('-')[-1]),images=a['n_images'], patients=a['n_patients'],
-            **values,hd95_valid_images=a['metrics']['hd95']['n_valid_images'],positive_dice=s['gt_positive']['metrics']['dice']['patient_macro'],
-            negative_fp=a['n_negative_false_positives'],negative_images=int(src['negative_images']),positive_empty=a['n_complete_misses'],
-            positive_images=int(src['positive_images']),positive_zero_overlap=int(src['positive_zero_overlap']),
-            threshold=cfg['threshold'],min_area_px=cfg.get('min_area',0),gate=cfg.get('gate',0),
-            patch=cfg.get('tile_size') or 'x'.join(map(str,cfg['patch'])),stride_px=cfg.get('tile_stride',''),
-            step_fraction=cfg.get('step_fraction',''),mirror_tta=cfg.get('mirror_tta',''),
-            config=r['config'],weight=r['weight'],sha256=r['weight_sha256'],summary=r['summary_or_status'])
-    scores = [selected[i]['dice'] for i in ids]
-    overview.append([model,role,*scores,mean(scores)])
-
-assert len(selected)==16 and sum(r['images'] for r in selected.values())==4*883
-assert load_json('snapshot/project/experiments/B_UNetPlusPlus_US_ablation_034_040/selection.json')['selected']==32
 doc = """<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>微小结构分割 · B 组最终选型</title>
 <style>
@@ -81,31 +42,24 @@ doc = """<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="vie
 <h2>01　四任务测试 Dice</h2>"""
 doc += table(['模型','用途',*tasks,'等权平均'],overview,range(2,7))
 doc += """<p>绿色为列内最高值。四个数据集分别训练权重，按未舍入的病例宏平均 Dice 等权汇总。用同一模型跨任务比较，不把各列最高分拼成一个模型的成绩。</p>
-<aside><b>全组建议</b>　Otsu、自适应阈值、U-Net、nnU-Net 2D、SegFormer-B2、MedSAM 共六种方法。保留 A 和 C 的分工，满足至少五种基线与四类方法的要求。MedSAM 的自动提示、人工提示和 Oracle 结果分列。当前 Web 尚未注册 nnU-Net 2D 和 SegFormer-B2，FAZ 还需接入及联调。</aside>
+<aside><b>全组建议</b>　Otsu、自适应阈值、U-Net、nnU-Net 2D、SegFormer-B2、MedSAM 共六种方法。保留 A 和 C 的分工，满足至少五种基线与四类方法的要求。MedSAM 的自动提示、人工提示和 Oracle 结果分列。Web 端接入请使用 B-handoff 中的版本清单与三通道读取接口。</aside>
 <h2 id="version">02　建议采用的实验版本</h2>"""
 doc += table(['模型',*tasks],[[m,*[f'{i:03d} · 第 {selected[i]["best_epoch"]} 轮' for i in ids]] for m,ids in versions.items()])
-doc += """<p>编号省略 B-EXP- 前缀。nnU-Net 采用固定划分的 2D 方案，滑窗步长比例 0.5，关闭镜像增强。SegFormer-B2 使用官方 MiT-B2 预训练权重。FAZ 选 053，降低学习率并裁剪梯度，曾用同一测试集查看 052 的中断参考结果。其余模型按配置推理。</p>
+doc += """<p>编号省略 B-EXP- 前缀。nnU-Net 采用固定划分的 2D 方案，滑窗步长比例 0.5，关闭镜像增强。SegFormer-B2 使用官方 MiT-B2 预训练权重。FAZ 采用论文划分 140 / 10 / 50，使用 OPL_BM、ILM_OPL、FULL 三通道，四模型各训练 60 轮，阈值 0.5。057 延用降低学习率与裁剪梯度的设置。旧实验使用不同划分及输入，不能单独归因于输入变化。其余模型按配置推理。</p>
 <h2 id="us">03　超声答辩重点 · 降低误报的代价</h2>"""
-us = []
-for i,label in [(21,'U-Net++ 基线'),(30,'加深监督、分类辅助、阴性加权及困难负样本挖掘'),(32,'沿用 030 权重，调整阈值并过滤小面积预测'),(43,'SegFormer-B2 基线'),(45,'加分类辅助、阴性加权及困难负样本挖掘')]:
-    s=load_json(idx[i]['summary_or_status'])
-    a=s['all']
-    us.append([f'{i:03d}',label,a['metrics']['dice']['patient_macro'],s['gt_positive']['metrics']['dice']['patient_macro'],a['n_negative_false_positives'],a['n_complete_misses']])
-doc+=table(['编号','方案','整体 Dice','阳性 Dice','误报 / 488','阳性全空 / 325'],us)
-doc+="""<p>032 由验证集选定。阴性权重 1.5，困难负样本损失系数 0.15，像素阈值 0.60，整图预测前景总面积小于 2048 像素时置空。045 用 0.50，不做面积过滤。二者均关闭推理时的分类判空。047 仅有验证集结果。阳性全空是零重叠的一部分。</p>
-<h2 id="detail">04　测试集五指标明细</h2>"""
+doc+='<div class="wide"><table><thead><tr><th>编号</th><th>方案</th><th>整体 Dice</th><th>阳性 Dice</th><th>误报 / 488</th><th>阳性全空 / 325</th></tr></thead><tbody><tr><td>021</td><td>U-Net++ 基线</td><td>0.2718</td><td>0.5625</td><td>475</td><td>0</td></tr><tr><td>030</td><td>加深监督、分类辅助、阴性加权及困难负样本挖掘</td><td>0.3506</td><td>0.5403</td><td>407</td><td>4</td></tr><tr><td>032</td><td>沿用 030 权重，调整阈值并过滤小面积预测</td><td>0.4623</td><td>0.5248</td><td>309</td><td>20</td></tr><tr><td>043</td><td>SegFormer-B2 基线</td><td>0.3062</td><td>0.5523</td><td>444</td><td>1</td></tr><tr><td>045</td><td>加分类辅助、阴性加权及困难负样本挖掘</td><td>0.3847</td><td>0.5699</td><td>390</td><td>6</td></tr></tbody></table></div><p>032 由验证集选定。阴性权重 1.5，困难负样本损失系数 0.15，像素阈值 0.60，整图预测前景总面积小于 2048 像素时置空。045 用 0.50，不做面积过滤。二者均关闭推理时的分类判空。047 仅有验证集结果。阳性全空是零重叠的一部分。</p>\n<h2 id="detail">04\u3000测试集五指标明细</h2>'
 for j,t in enumerate(tasks):
     part = [selected[ids[j]] for ids in versions.values()]
     doc += f'<section><h3>{t}　<small>{part[0]["images"]} 张图 · {part[0]["patients"]} 位患者</small></h3>'
     doc += table(['模型','Dice ↑','IoU ↑','Precision ↑','Recall ↑','HD95 ↓ (px)','HD95 有效图','阳性 Dice ↑'],
         [[v['model'],*[v[k] for k in metrics],v['hd95_valid_images'],v['positive_dice']] for v in part])
     doc += '</section>'
-doc += """<footer>按公共评价协议 1.3，先对患者内的有效图像平均，再对患者等权平均。双空 Dice 为 1，HD95 仅在标注和预测均非空时有效。训练预算存在差异，Duke DME 仅有两位测试患者。CSV 中的配置、权重和结果路径均相对于 backups/member-B-20261222-1326。</footer></html>"""
+doc += """<footer>按公共评价协议 1.3，先对患者内的有效图像平均，再对患者等权平均。双空 Dice 为 1，HD95 仅在标注和预测均非空时有效。训练预算存在差异，Duke DME 仅有两位测试患者。CSV 中的配置、权重和结果路径均相对于配套的 B-handoff 目录。</footer></html>"""
 assert doc.count('<table>')==7 and 'swin' not in doc.lower()
-with (out/'versions.csv').open('x',encoding='utf-8-sig',newline='') as f:
-    w=csv.DictWriter(f,fieldnames=list(selected[1]))
-    w.writeheader()
-    w.writerows(selected.values())
-with (out/'selection.html').open('x',encoding='utf-8') as f:
-    f.write(doc)
-print([(m,round(rest[-1],4)) for m,*rest in overview],len(read_csv(out/'versions.csv')))
+
+target=out/'selection.html'
+if not target.exists():
+    with target.open('x',encoding='utf-8',newline='') as f:f.write(doc)
+elif target.read_text(encoding='utf-8')!=doc:
+    raise FileExistsError('Build in a new folder to preserve the previous report')
+print([(r[0],round(r[-1],4)) for r in overview])

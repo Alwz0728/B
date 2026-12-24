@@ -63,6 +63,13 @@ def verify(metrics=False):
               hashes[r["weight"]] == r["sha256"] == cfg["checkpoint_sha256"], r["experiment"])
         subset = {x["sample_id"]: x["patient_id"] for x in read_csv(f"splits/{t}/splits.csv")
                   if x["split"] == "test"}
+        if t == "octa500_3m_faz":
+            check(set(subset) == set(map(str, range(10451,10501))), "official test IDs")
+            check(cfg["input_channels"] == ["OCTA(OPL_BM)", "OCTA(ILM_OPL)", "OCTA(FULL)"], "FAZ channels")
+            check(cfg["threshold"] == 0.5 and cfg["best_epoch"] == int(r["best_epoch"]), m)
+            meta = json.loads((ROOT / r["summary"]).with_name("run_meta.json").read_bytes())
+            check(meta["splits_sha256"] == hashes[f"splits/{t}/splits.csv"], "split digest")
+            check(meta["checkpoint_sha256"] == r["sha256"], "checkpoint digest")
         results = read_csv(r["per_sample"])
         check(len(results) == len(subset) == int(r["images"]), r["per_sample"])
         check({x["sample_id"]: x["patient_id"] for x in results} == subset, r["per_sample"])
@@ -78,7 +85,7 @@ def verify(metrics=False):
         if metrics:
             check_metrics(results, summary)
         total += len(results)
-    check(total == 3532, total)
+    check(total == 3572, total)
     print(f"PASS  {len(hashes)} files, 16 model/task pairs, {total} test predictions, metrics={metrics}")
 
 
